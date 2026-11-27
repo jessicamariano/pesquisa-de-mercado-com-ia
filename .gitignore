@@ -1,0 +1,10 @@
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+
+# Resultados de pesquisas rodadas com a skill (podem ter dados de trabalho)
+pesquisa-2*/

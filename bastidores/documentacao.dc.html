@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta charset="utf-8">
+<title>Pesquisa de mercado com IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600&family=Inter:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+doc-page:not(:defined){visibility:hidden}
+a{color:#2666a6;text-decoration:none;border-bottom:1px solid rgba(38,102,166,.35)}
+a:hover{color:#0b0f14;border-bottom-color:#0b0f14}
+
+.eyebrow{break-after:avoid;font:500 8pt/1 'IBM Plex Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#2666a6;margin-bottom:16px}
+.eyebrow-dark{color:#0b0f14}
+h1.t{font:200 34pt/0.98 'Plus Jakarta Sans',sans-serif;letter-spacing:-.04em;color:#0b0f14;margin:0 0 14px}
+h2.t{break-after:avoid;font:300 21pt/1.1 'Plus Jakarta Sans',sans-serif;letter-spacing:-.035em;color:#0b0f14;margin:0 0 12px}
+h3.t{break-after:avoid;font:500 11.5pt/1.3 'Plus Jakarta Sans',sans-serif;letter-spacing:-.015em;color:#0b0f14;margin:0 0 8px}
+p.t{font:300 10pt/1.7 Inter,sans-serif;color:#23282d;margin:0 0 10px;max-width:120mm;text-align:justify;hyphens:none}
+p.lead{break-after:avoid;font:300 12pt/1.6 Inter,sans-serif;color:#4f565e;max-width:120mm;margin:0 0 14px;text-align:justify;hyphens:none}
+.small{font:300 9pt/1.6 Inter,sans-serif;color:#4f565e;max-width:120mm}
+.mono{font:400 8pt/1.5 'IBM Plex Mono',monospace;letter-spacing:.06em;color:#6b727a}
+strong{font-weight:600}
+
+section{break-before:page;margin-top:0;padding-top:8mm}
+section.first{break-before:auto;margin-top:0;padding-top:6mm}
+.rule{height:1px;background:rgba(35,40,45,.13);margin:18px 0}
+
+table.t{width:100%;border-collapse:collapse;margin:10px 0 14px;font-variant-numeric:tabular-nums}
+table.t th{text-align:left;padding:7px 9px 6px;background:#f5f7f9;border-bottom:1px solid rgba(35,40,45,.2);font:500 7pt/1.3 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#0b0f14;vertical-align:bottom}
+table.t td{padding:6px 9px;border-bottom:1px solid rgba(35,40,45,.08);font:300 8.6pt/1.45 Inter,sans-serif;color:#23282d;vertical-align:top}
+table.t td.mn{font:400 8pt/1.5 'IBM Plex Mono',monospace;letter-spacing:.06em;color:#4f565e;text-transform:uppercase}
+table.t tr{break-inside:avoid}
+table.t thead{display:table-header-group}
+table.t td,table.t th{break-inside:avoid}
+table.t.zebra tbody tr:nth-child(even){background:#fafbfc}
+
+.box{border:1px solid rgba(35,40,45,.13);border-radius:10px;padding:16px 18px;margin:12px 0}
+.callout{border-left:2px solid #0b0f14;background:#f5f7f9;padding:14px 16px;break-inside:avoid;margin:12px 0}
+.callout .lbl{font:500 7.5pt/1 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#0b0f14;margin-bottom:7px}
+.callout .txt{font:300 10pt/1.7 Inter,sans-serif;color:#23282d;text-align:justify;hyphens:none}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0;break-inside:avoid}
+.kpi{border:1px solid rgba(35,40,45,.13);border-radius:8px;padding:12px 13px}
+.kpi .n{font:200 22pt/1 'Plus Jakarta Sans',sans-serif;color:#0b0f14;letter-spacing:-.03em}
+.kpi .l{font:400 7pt/1.4 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#6b727a;margin-top:6px}
+
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid rgba(35,40,45,.13);border-radius:10px;overflow:hidden;margin:12px 0;break-inside:avoid}
+.cmp>div{padding:12px 14px;min-width:0;overflow:hidden}
+.cmp>div:first-child{background:#fafbfc;border-right:1px solid rgba(35,40,45,.13)}
+.cmp .hd{font:500 7.5pt/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#0b0f14;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.cmp .hd span.bar{width:14px;height:1px;background:#2666a6;display:inline-block}
+
+.tree{font:400 7pt/1.32 'IBM Plex Mono',monospace;color:#23282d;margin:0}
+.tree div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tree div.n1{padding-left:10px}
+.tree div.n2{padding-left:20px}
+.tree .off{color:#8b9199}
+.tree .new{color:#2666a6}
+
+ul.t{margin:0 0 12px 0;padding:0;list-style:none;max-width:120mm}
+ul.t li{font:300 10pt/1.7 Inter,sans-serif;color:#23282d;padding-left:16px;position:relative;margin-bottom:5px;text-align:justify;hyphens:none}
+ul.t li:before{content:"";position:absolute;left:0;top:10px;width:5px;height:5px;background:#2666a6}
+
+.jorn{border:1px solid rgba(35,40,45,.13);border-radius:10px;overflow:hidden;margin:12px 0;break-inside:avoid}
+.jorn .tit{padding:10px 16px;background:#f5f7f9;border-bottom:1px solid rgba(35,40,45,.13);font:500 8pt/1.4 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#0b0f14}
+.jorn .row{display:grid;grid-template-columns:24mm 1fr;gap:5mm;padding:8px 14px;border-bottom:1px solid rgba(35,40,45,.08)}
+.jorn .row:last-child{border-bottom:0}
+.jorn .row .k{font:400 7.5pt/1.6 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#6b727a}
+.jorn .row .v{font:300 9.5pt/1.6 Inter,sans-serif;color:#23282d}
+.jorn .row .v em{font-style:normal;color:#6b727a}
+
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:0 14mm}
+.sum .i{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid rgba(35,40,45,.08);font:300 10pt/1.4 Inter,sans-serif;color:#23282d}
+.sum a.i:hover span{color:#2666a6}
+.sum .i span{font:500 8pt/1.7 'IBM Plex Mono',monospace;color:#8b9199}
+
+
+.code{border:1px solid rgba(35,40,45,.13);border-radius:10px;background:#f8f9fb;padding:9px 14px;margin:8px 0 10px}
+.code div{font:400 6.6pt/1.27 'IBM Plex Mono',monospace;color:#23282d;white-space:pre-wrap;break-inside:avoid}
+.code div.h{font-weight:500;color:#1c4d7d;margin-top:2px}
+.code div.gap{height:2px}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;break-inside:avoid}
+.flow>div{border:1px solid rgba(35,40,45,.13);border-radius:10px;padding:11px 12px;min-width:0}
+.flow .n{font:500 7pt/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:#2666a6;margin-bottom:7px}
+.flow .t1{font:500 10pt/1.25 'Plus Jakarta Sans',sans-serif;color:#0b0f14;margin-bottom:5px}
+.flow .d{font:300 8.4pt/1.5 Inter,sans-serif;color:#4f565e}
+.flow .p{font:500 6.8pt/1 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#0b0f14;margin-top:8px;text-transform:uppercase}
+.quad{display:grid;grid-template-columns:1fr 1fr;border:1px solid rgba(35,40,45,.13);border-radius:10px;overflow:hidden;margin:12px 0;break-inside:avoid}
+.quad>div{padding:12px 14px;min-width:0;border-bottom:1px solid rgba(35,40,45,.08)}
+.quad>div:nth-child(odd){border-right:1px solid rgba(35,40,45,.08)}
+.quad>div:nth-child(n+5){border-bottom:0}
+.quad .hd{font:500 7pt/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#6b727a;padding:9px 14px;background:#f5f7f9}
+.quad .g{font:200 20pt/1 'Plus Jakarta Sans',sans-serif;color:#2666a6;margin-bottom:6px}
+.quad .d{font:300 8.6pt/1.5 Inter,sans-serif;color:#23282d}
+.cred{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;break-inside:avoid}
+.cred>div{border:1px solid rgba(35,40,45,.13);border-radius:10px;padding:14px 15px;min-width:0}
+.cred .r{font:500 7pt/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#6b727a;margin-bottom:8px}
+.cred .nm{font:400 13pt/1.2 'Plus Jakarta Sans',sans-serif;color:#0b0f14;margin-bottom:5px}
+.cred .d{font:300 8.6pt/1.5 Inter,sans-serif;color:#4f565e}
+table.t td.gl{font:400 10pt/1.2 Inter,sans-serif;color:#2666a6;text-align:center}
+table.t th.c{text-align:center}
+table.t tr.ref td{background:#f2f6fb}
+table.t td.gc{text-align:center;white-space:nowrap;font:400 7.4pt/1.4 'IBM Plex Mono',monospace;color:#4f565e}
+table.t td.gc .gly{margin-right:4px}
+.gly{display:inline-block;width:8px;height:8px;vertical-align:middle}
+.gly.f{background:#2666a6}
+.gly.p{background:#2666a6;clip-path:polygon(50% 0,100% 100%,0 100%);width:9px}
+.gly.a{border:1.2px solid #2666a6;border-radius:50%;box-sizing:border-box}
+
+</style>
+<script src="./doc-page.js"></script>
+</helmet>
+<doc-page size="a4" margin="19mm">
+
+<div slot="header" style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:5px;border-bottom:1px solid rgba(35,40,45,0.13);font:500 7.5pt/1 'IBM Plex Mono',monospace;letter-spacing:0.16em;text-transform:uppercase;color:#6b727a">
+<span style="display:flex;align-items:center;gap:7px"><span style="width:14px;height:1px;background:#2666a6;display:inline-block"></span><a href="https://www.linkedin.com/in/jessicamarianos/" target="_blank">Jéssica Mariano</a></span>
+<span>Pesquisa de mercado com IA</span>
+</div>
+<div slot="footer" style="display:flex;justify-content:space-between;align-items:baseline;padding-top:5px;border-top:1px solid rgba(35,40,45,0.08);font:400 7.5pt/1 'IBM Plex Mono',monospace;letter-spacing:0.09em;color:#8b9199">
+<span>Pesquisa de mercado com IA · v1.0 · 24/11/2026</span>
+<span>Método original: <a href="https://www.linkedin.com/in/ana-julia-bravo/" target="_blank">Ana Júlia Bravo</a></span>
+</div>
+
+
+<section class="first">
+<div style="position:relative;border:1px solid rgba(35,40,45,0.13);border-top:2px solid #0b0f14;padding:26mm 16mm 16mm;overflow:hidden">
+<div style="position:absolute;inset:0;background-image:radial-gradient(rgba(47,128,208,0.18) 0.9px,transparent 1px);background-size:18px 18px;-webkit-mask-image:radial-gradient(85% 85% at 94% 0%,#000 0%,transparent 45%);mask-image:radial-gradient(85% 85% at 94% 0%,#000 0%,transparent 45%);pointer-events:none"></div>
+<div style="position:relative">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32mm">
+<div style="display:flex;align-items:center;gap:9px;font:500 7.5pt/1 'IBM Plex Mono',monospace;letter-spacing:0.2em;text-transform:uppercase;color:#0b0f14"><span style="width:20px;height:1px;background:#2666a6;display:inline-block"></span><a href="https://www.linkedin.com/in/jessicamarianos/" target="_blank">Jéssica Mariano</a></div>
+<div style="font:400 6.5pt/1.3 'IBM Plex Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;color:#8b9199;text-align:right">Documentação<br>v1.0 · 24/11/2026</div>
+</div>
+<div class="eyebrow">Documentação de método</div>
+<h1 class="t">Pesquisa de mercado com IA: <strong style="font-weight:600">do prompt ao agente</strong></h1>
+<div style="font:300 13pt/1.5 Inter,sans-serif;color:#4f565e;max-width:130mm;margin-bottom:24mm">Como uma análise de concorrentes feita com um único prompt vira um processo auditável: todo dado com link e trecho da fonte, contraprova independente e portões de qualidade.</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0 9mm;border-top:1px solid rgba(35,40,45,.13);padding-top:12px">
+<div><div class="mono" style="color:#8b9199">Método original</div><div style="font:400 9pt/1.5 Inter,sans-serif;color:#0b0f14"><a href="https://www.linkedin.com/in/ana-julia-bravo/" target="_blank">Ana Júlia Bravo</a></div></div>
+<div><div class="mono" style="color:#8b9199">Documentação e agente</div><div style="font:400 9pt/1.5 Inter,sans-serif;color:#0b0f14"><a href="https://www.linkedin.com/in/jessicamarianos/" target="_blank">Jéssica Mariano</a></div></div>
+<div><div class="mono" style="color:#8b9199">O que vem junto</div><div style="font:400 9pt/1.5 Inter,sans-serif;color:#0b0f14">Briefing, prompts, agente, auditor, skill e verificador de fontes</div></div>
+</div>
+</div>
+</div>
+</section>
+
+<section>
+<div class="eyebrow">Metadados do documento</div>
+<div style="border:1px solid rgba(35,40,45,0.13);border-radius:10px;overflow:hidden;margin-bottom:14mm">
+<div style="display:grid;grid-template-columns:38mm 1fr">
+<div style="padding:9px 14px;background:#f5f7f9;border-bottom:1px solid rgba(35,40,45,0.08);font:500 7.5pt/1.4 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#4f565e">Documento</div>
+<div style="padding:9px 14px;border-bottom:1px solid rgba(35,40,45,0.08);font:400 10pt/1.4 Inter,sans-serif;color:#0b0f14">Pesquisa de mercado com IA: do prompt ao agente</div><div style="padding:9px 14px;background:#f5f7f9;border-bottom:1px solid rgba(35,40,45,0.08);font:500 7.5pt/1.4 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#4f565e">Método original</div>
+<div style="padding:9px 14px;border-bottom:1px solid rgba(35,40,45,0.08);font:400 10pt/1.4 Inter,sans-serif;color:#0b0f14"><a href="https://www.linkedin.com/in/ana-julia-bravo/" target="_blank">Ana Júlia Bravo</a></div><div style="padding:9px 14px;background:#f5f7f9;border-bottom:1px solid rgba(35,40,45,0.08);font:500 7.5pt/1.4 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#4f565e">Documentação</div>
+<div style="padding:9px 14px;border-bottom:1px solid rgba(35,40,45,0.08);font:400 10pt/1.4 Inter,sans-serif;color:#0b0f14"><a href="https://www.linkedin.com/in/jessicamarianos/" target="_blank">Jéssica Mariano</a></div><div style="padding:9px 14px;background:#f5f7f9;border-bottom:1px solid rgba(35,40,45,0.08);font:500 7.5pt/1.4 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#4f565e">Ferramentas</div>
+<div style="padding:9px 14px;border-bottom:1px solid rgba(35,40,45,0.08);font:400 10pt/1.4 Inter,sans-serif;color:#0b0f14">Perplexity, ChatGPT, Claude, Gemini e Claude Code</div><div style="padding:9px 14px;background:#f5f7f9;border-bottom:1px solid rgba(35,40,45,0.08);font:500 7.5pt/1.4 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#4f565e">Classificação</div>
+<div style="padding:9px 14px;border-bottom:1px solid rgba(35,40,45,0.08);font:400 10pt/1.4 Inter,sans-serif;color:#0b0f14">Compartilhável. Nenhum dado de cliente ou da empresa</div><div style="padding:9px 14px;background:#f5f7f9;font:500 7.5pt/1.4 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#4f565e">Versão</div>
+<div style="padding:9px 14px;font:400 10pt/1.4 Inter,sans-serif;color:#0b0f14">v1.0 · 24/11/2026</div>
+</div>
+</div>
+<div class="eyebrow">Sumário</div>
+<div class="sum">
+<div><a class="i" href="#s01"><span>01</span>Resumo executivo</a><a class="i" href="#s02"><span>02</span>A origem: o método da Ana</a><a class="i" href="#s03"><span>03</span>Três níveis</a><a class="i" href="#s04"><span>04</span>Arquitetura do agente</a><a class="i" href="#s05"><span>05</span>O briefing</a><a class="i" href="#s06"><span>06</span>Critérios e escala</a><a class="i" href="#s07"><span>07</span>Protocolo de evidência</a><a class="i" href="#s08"><span>08</span>Contraprova</a><a class="i" href="#s09"><span>09</span>Portões de qualidade</a></div>
+<div><a class="i" href="#s10"><span>10</span>Regras contra invenção</a><a class="i" href="#s11"><span>11</span>Nível 1: prompt único</a><a class="i" href="#s12"><span>12</span>Prompt de contraprova</a><a class="i" href="#s13"><span>13</span>Nível 2: instruções do agente</a><a class="i" href="#s14"><span>14</span>Nível 3: subagentes e código</a><a class="i" href="#s15"><span>15</span>Onde montar</a><a class="i" href="#s16"><span>16</span>Como fica a entrega</a><a class="i" href="#s17"><span>17</span>Cuidados e limites</a><a class="i" href="#s18"><span>18</span>Próximos passos</a></div>
+</div>
+</section>
+
+<section>
+<div class="eyebrow" id="s01">01 · Resumo executivo</div>
+<h2 class="t">Pesquisa com IA só vale <strong style="font-weight:600">se der para provar</strong></h2>
+<p class="lead">No grupo surgiu a pergunta: alguém já fez um agente de IA para pesquisa de mercado? A resposta honesta é que o trabalho que conheço não começou com agente. Começou com um prompt bem pensado no Perplexity, feito pela <a href="https://www.linkedin.com/in/ana-julia-bravo/" target="_blank">Ana Júlia Bravo</a>.</p>
+<p class="t">O que fez a pesquisa dela dar certo foi o método: contexto real da empresa, separação entre o que ela faz hoje e o que quer fazer amanhã, concorrentes nacionais e internacionais para os dois casos e a mesma régua para comparar todos. Esse roteiro é exatamente o que um agente executa.</p>
+<p class="t">Este documento leva o método um passo adiante e ataca o maior problema de pesquisa feita com IA: o dado que parece verdadeiro e não é. Aqui, as regras do jogo (quem regula, o que a lei permite, quem é o usuário real) são levantadas antes de procurar concorrentes, nenhum dado entra sem link e sem o trecho literal da fonte, todo dado passa por uma contraprova feita por quem não o coletou, dado crítico precisa de duas fontes independentes, um crítico tenta derrubar cada conclusão e o relatório só sai como final se passar em seis portões de qualidade.</p>
+<div class="callout">
+<div class="lbl">■ A ideia central</div>
+<div class="txt">Um relatório de mercado orienta investimento. Por isso ele precisa ser auditável: qualquer pessoa clica no dado, cai na página de origem e encontra a frase que o sustenta. Se não encontra, o dado não existe.</div>
+</div>
+<div class="kpis">
+<div class="kpi"><div class="n">100%</div><div class="l">Dados com link e trecho</div></div>
+<div class="kpi"><div class="n">4</div><div class="l">Camadas de contraprova</div></div>
+<div class="kpi"><div class="n">6</div><div class="l">Portões de qualidade</div></div>
+<div class="kpi"><div class="n">3</div><div class="l">Níveis prontos para usar</div></div>
+</div>
+</section>
+
+<section>
+<div class="eyebrow" id="s02">02 · A origem</div>
+<h2 class="t">O método da Ana, <strong style="font-weight:600">passo a passo</strong></h2>
+<p class="lead">A pesquisa original foi feita com um prompt no Perplexity. Nas palavras dela, o pedido tinha cinco ingredientes, e cada um resolve um problema comum de pesquisa feita com IA.</p>
+<div class="jorn">
+<div class="tit">Os cinco ingredientes do prompt original</div>
+<div class="row"><div class="k">1 · Site</div><div class="v">O endereço da empresa, para a IA ler a oferta real. <em>Evita que a análise parta de suposição.</em></div></div>
+<div class="row"><div class="k">2 · Contexto</div><div class="v">Como a empresa atua hoje no mercado, além do que está no site. <em>O site diz o que se vende; o contexto diz como se vende.</em></div></div>
+<div class="row"><div class="k">3 · Futuro</div><div class="v">As ideias de atuação que a empresa quer ter. <em>Transforma uma análise de concorrência em análise de oportunidade.</em></div></div>
+<div class="row"><div class="k">4 · Recorte</div><div class="v">Empresas nacionais e internacionais, tanto para os serviços atuais quanto para os futuros. <em>Mostra o mercado de hoje e o que já existe lá fora e ainda não chegou aqui.</em></div></div>
+<div class="row"><div class="k">5 · Régua</div><div class="v">Critérios e premissas para comparar todas pela mesma medida. <em>Sem régua, a IA compara cada empresa por um ângulo diferente.</em></div></div>
+</div>
+<p class="t">O resultado foi um estudo com tabela comparativa e análise de mercado. Esse desenho sustenta todo o resto deste documento: os quatro grupos de concorrentes, o briefing e a matriz comparativa saem diretamente dele. O que foi acrescentado é a camada de prova.</p>
+<div class="cred">
+<div><div class="r">Método original</div><div class="nm"><a href="https://www.linkedin.com/in/ana-julia-bravo/" target="_blank">Ana Júlia Bravo</a></div><div class="d">Desenhou o prompt e a lógica de comparação usados como base.</div></div>
+<div><div class="r">Documentação e evolução</div><div class="nm"><a href="https://www.linkedin.com/in/jessicamarianos/" target="_blank">Jéssica Mariano</a></div><div class="d">Transformou o método em processo com protocolo de evidência, contraprova, agente em etapas, skill com subagentes e verificador automático de fontes.</div></div>
+</div>
+</section>
+
+<section>
+<div class="eyebrow" id="s03">03 · Três níveis</div>
+<h2 class="t">Prompt, assistente ou agente: <strong style="font-weight:600">qual usar</strong></h2>
+<p class="lead">Os três níveis usam o mesmo método, o mesmo briefing e o mesmo protocolo de evidência. O que muda é quanto da prova fica automatizado e quanto depende de alguém conferir.</p>
+<table class="t zebra">
+<thead><tr><th style="width:20%"></th><th>Nível 1 · Prompt único</th><th>Nível 2 · Assistente</th><th>Nível 3 · Agente com subagentes</th></tr></thead>
+<tbody>
+<tr><td class="mn">O que é</td><td>Um texto colado uma vez, resposta inteira de uma vez</td><td>Instruções fixas num projeto, pesquisa em etapas com pausas</td><td>Coordenador que divide o trabalho entre pesquisadores, verificador e crítico</td></tr>
+<tr><td class="mn">Onde</td><td>Perplexity, ChatGPT, Claude, Gemini</td><td>Espaço, GPT, Projeto ou Gem</td><td>Claude Code com a skill do kit</td></tr>
+<tr><td class="mn">Evidência</td><td>Link e trecho literal em todo dado</td><td>Link e trecho literal em todo dado</td><td>Link e trecho literal em todo dado, em ficha estruturada</td></tr>
+<tr><td class="mn">Contraprova</td><td>Autoauditoria e auditor em outra IA</td><td>Verificador interno, crítico e auditor em outra IA</td><td>Script que abre cada link, verificador e crítico independentes</td></tr>
+<tr><td class="mn">Portões</td><td>Quadro de autoauditoria</td><td>G1 a G5 conferidos pelo agente</td><td>G1 a G6, parte deles checada por código</td></tr>
+<tr><td class="mn">Quando usar</td><td>Primeira leitura do mercado</td><td>Pesquisa recorrente ou com validação no meio</td><td>Muitos concorrentes, decisão de investimento, histórico comparável</td></tr>
+<tr><td class="mn">Custo</td><td>Uma conversa</td><td>Um projeto e algumas conversas</td><td>Perto de 1 milhão de tokens e 7 subagentes num teste real com 12 concorrentes</td></tr>
+</tbody>
+</table>
+<div class="callout">
+<div class="lbl">▲ Regra prática</div>
+<div class="txt">Comece no nível 1, mas nunca pule a contraprova em outra IA. Se a pesquisa vai embasar uma decisão cara, vá para o nível 3: é o único em que a existência do trecho na página é conferida por código, e não pela própria IA que escreveu. Para uma pergunta rápida, o nível 2 basta: o nível 3 custa caro.</div>
+</div>
+</section>
+
+<section>
+<div class="eyebrow" id="s04">04 · Arquitetura do agente</div>
+<h2 class="t">Seis etapas, três pausas e <strong style="font-weight:600">papéis separados</strong></h2>
+<p class="lead">O agente faz o que o prompt original fazia, mas em etapas com entregas conferíveis. E quem coleta não verifica, quem verifica não analisa, e quem analisa é contestado por um crítico.</p>
+<div class="flow">
+<div><div class="n">ETAPA 1</div><div class="t1">Briefing e regras do jogo</div><div class="d">Resume a empresa e levanta, com fonte, quem regula, o que a lei permite e quem é o usuário real.</div><div class="p">■ Pausa</div></div>
+<div><div class="n">ETAPA 2</div><div class="t1">Mapeamento</div><div class="d">Concorrentes nos 4 grupos, com prova de atividade e busca negativa, sem a mesma entidade em dois grupos.</div><div class="p">■ Pausa</div></div>
+<div><div class="n">ETAPA 3</div><div class="t1">Coleta com evidência</div><div class="d">Cada dado vira uma afirmação com ID, link exato e trecho literal.</div></div>
+<div><div class="n">ETAPA 4</div><div class="t1">Contraprova</div><div class="d">Reabertura dos links, conferência do trecho e do suporte, triangulação.</div></div>
+<div><div class="n">ETAPA 5</div><div class="t1">Matriz e análise</div><div class="d">Cada célula e cada recomendação apontam para o ID que as sustenta.</div><div class="p">■ Pausa</div></div>
+<div><div class="n">ETAPA 6</div><div class="t1">Crítico e portões</div><div class="d">Tentativa de derrubar as conclusões e aplicação dos 6 portões.</div></div>
+</div>
+<h3 class="t" style="margin-top:16px">Os quatro grupos de concorrentes</h3>
+<p class="t">É a herança mais valiosa do método da <a href="https://www.linkedin.com/in/ana-julia-bravo/" target="_blank">Ana</a>. Cruzar oferta atual e futura com mercado nacional e internacional responde quatro perguntas diferentes numa pesquisa só.</p>
+<div class="quad">
+<div class="hd">Oferta atual</div><div class="hd">Oferta futura</div>
+<div><div class="g">A</div><div class="d"><strong>Nacional.</strong> Quem disputa os mesmos clientes hoje. Responde: onde estamos em relação a eles?</div></div>
+<div><div class="g">C</div><div class="d"><strong>Nacional.</strong> Quem já vende aqui o que queremos vender. Responde: o espaço ainda está aberto?</div></div>
+<div><div class="g">B</div><div class="d"><strong>Internacional.</strong> Quem faz o mesmo lá fora. Responde: que padrão de qualidade e preço existe?</div></div>
+<div><div class="g">D</div><div class="d"><strong>Internacional.</strong> Quem já domina o que queremos lançar. Responde: o que dá para trazer antes dos concorrentes daqui?</div></div>
+</div>
+</section>
+
+<section>
+<div class="eyebrow" id="s05">05 · O briefing</div>
+<h2 class="t">Campo vazio vira <strong style="font-weight:600">suposição</strong></h2>
+<p class="lead">O briefing é a parte mais importante e a mais pulada. Tudo o que a IA não recebe, ela supõe, e a suposição aparece na tabela com cara de dado. O modelo completo está no arquivo 01 do kit.</p>
+<table class="t zebra" style="break-inside:auto">
+<thead><tr><th style="width:24%">Bloco</th><th style="width:40%">O que preencher</th><th>Por que importa</th></tr></thead>
+<tbody>
+<tr><td class="mn">A empresa</td><td>Site, o que vende, para quem, como cobra, diferencial</td><td>É a linha de referência da matriz. Sem ela, não há comparação, só uma lista</td></tr>
+<tr><td class="mn">Onde quer chegar</td><td>Serviços futuros, horizonte, mercados-alvo</td><td>Abre os grupos C e D, onde estão as oportunidades</td></tr>
+<tr><td class="mn">Recorte</td><td>Concorrentes conhecidos, quem não entra, quantidade alvo</td><td>Evita lista inflada de nomes irrelevantes e garante os óbvios</td></tr>
+<tr><td class="mn">Critérios</td><td>Os eixos da comparação, marcados e acrescentados</td><td>Define as colunas. Critério que não está aqui não é pesquisado</td></tr>
+<tr><td class="mn">Regras do jogo</td><td>Quem regula, leis e decisões que limitam, quem decide e quem usa de fato</td><td>Uma recomendação que a lei não permite derruba o relatório inteiro</td></tr>
+<tr><td class="mn">Premissas</td><td>Regras da análise: atividade recente, preço só público, referência fixa</td><td>Torna a pesquisa repetível. Duas pessoas com o mesmo briefing chegam à mesma base</td></tr>
+</tbody>
+</table>
+<div class="callout">
+<div class="lbl">○ Cuidado com dado interno</div>
+<div class="txt">Faturamento, margem, nome de cliente e estratégia ainda não anunciada não precisam entrar no briefing. A pesquisa funciona com o que a empresa já mostra ao mercado, mais a direção geral dos serviços futuros.</div>
+</div>
+</section>
+
+<section>
+<div class="eyebrow" id="s06">06 · Critérios e escala</div>
+<h2 class="t">A mesma régua para <strong style="font-weight:600">todo mundo</strong></h2>
+<p class="lead">Critério bom é aquele que dá para verificar numa fonte pública. Os marcados como críticos são os que mais pesam numa decisão e os que a IA mais inventa; por isso exigem duas fontes independentes.</p>
+<table class="t zebra" style="break-inside:auto">
+<thead><tr><th style="width:22%">Critério</th><th style="width:36%">Onde a IA procura</th><th style="width:30%">Como vira nota</th><th class="c">Crítico</th></tr></thead>
+<tbody>
+<tr><td class="mn">Portfólio</td><td>Página de serviços, apresentações públicas</td><td>Quantos serviços da nossa oferta cobre</td><td class="gl"><span class="gly a"></span></td></tr>
+<tr><td class="mn">Público</td><td>Cases, clientes citados, texto do site</td><td>Quanto coincide com o nosso</td><td class="gl"><span class="gly a"></span></td></tr>
+<tr><td class="mn">Porte</td><td>LinkedIn da empresa, notícias</td><td>Faixa de equipe e anos de operação</td><td class="gl"><span class="gly f"></span></td></tr>
+<tr><td class="mn">Preço</td><td>Página de planos, marketplaces, imprensa</td><td>Faixa pública ou "não divulgado"</td><td class="gl"><span class="gly f"></span></td></tr>
+<tr><td class="mn">Clientes citados</td><td>Cases, logos, depoimentos, imprensa</td><td>Nomes com fonte, nunca estimativa</td><td class="gl"><span class="gly f"></span></td></tr>
+<tr><td class="mn">Diferencial</td><td>Proposta de valor declarada no site</td><td>Claro, específico e comprovado</td><td class="gl"><span class="gly a"></span></td></tr>
+<tr><td class="mn">Prova social</td><td>Cases, depoimentos, avaliações públicas</td><td>Quantidade e qualidade</td><td class="gl"><span class="gly a"></span></td></tr>
+<tr><td class="mn">Presença digital</td><td>Blog, LinkedIn, frequência de publicação</td><td>Atividade nos últimos 12 meses</td><td class="gl"><span class="gly a"></span></td></tr>
+<tr><td class="mn">Tecnologia e IA</td><td>Página de método, vagas, conteúdos</td><td>Se usa e se mostra isso como valor</td><td class="gl"><span class="gly a"></span></td></tr>
+<tr><td class="mn">Fundação e sede</td><td>Site, registros públicos, imprensa</td><td>Ano e cidade com fonte</td><td class="gl"><span class="gly f"></span></td></tr>
+</tbody>
+</table>
+<h3 class="t" style="margin-top:14px">A escala</h3>
+<table class="t">
+<thead><tr><th class="c" style="width:12%">Glifo</th><th style="width:22%">Leitura</th><th>Quando usar</th></tr></thead>
+<tbody>
+<tr><td class="gl"><span class="gly f"></span></td><td class="mn">Forte</td><td>A fonte mostra o critério de forma clara e com evidência</td></tr>
+<tr><td class="gl"><span class="gly p"></span></td><td class="mn">Parcial</td><td>Existe, mas é limitado, genérico ou sem comprovação</td></tr>
+<tr><td class="gl"><span class="gly a"></span></td><td class="mn">Ausente</td><td>Não existe ou não foi encontrado em fonte pública</td></tr>
+</tbody>
+</table>
+<p class="small">A escala usa forma, não cor. Funciona impressa em preto e branco, para quem não distingue cores e quando a tabela é colada em outro lugar.</p>
+</section>
+
+<section>
+<div class="eyebrow" id="s07">07 · Protocolo de evidência</div>
+<h2 class="t">Dado sem link <strong style="font-weight:600">não existe</strong></h2>
+<p class="lead">Toda informação que a IA extrai vira uma afirmação com identidade própria. É essa estrutura que permite conferir, contestar e atualizar cada dado sem refazer a pesquisa inteira.</p>
+<table class="t zebra" style="break-inside:auto">
+<thead><tr><th style="width:24%">Campo</th><th style="width:42%">O que é</th><th>Por que é obrigatório</th></tr></thead>
+<tbody>
+<tr><td class="mn">ID</td><td>C-001, C-002... nunca reaproveitado</td><td>Matriz e recomendações apontam para ele</td></tr>
+<tr><td class="mn">Link exato</td><td>A página onde o dado está, não a home do site</td><td>Quem lê chega ao dado em um clique</td></tr>
+<tr><td class="mn">Trecho literal</td><td>Frase copiada da fonte, entre aspas</td><td>Permite conferir palavra por palavra, inclusive por código</td></tr>
+<tr><td class="mn">Datas</td><td>Data da fonte e data do acesso</td><td>Fonte com mais de 18 meses é sinalizada</td></tr>
+<tr><td class="mn">Tipo de fonte</td><td>Primária (a própria empresa) ou secundária (terceiros)</td><td>O que a empresa diz de si é diferente do que dizem dela</td></tr>
+<tr><td class="mn">Fato ou inferência</td><td>Inferência lista os IDs dos fatos em que se apoia</td><td>Separa o que a fonte diz do que a IA deduziu</td></tr>
+<tr><td class="mn">Status</td><td>A confirmar, fonte única, divergente ou não encontrado; "confirmado" só quem dá é o verificador</td><td>Quem coletou não pode atestar o próprio dado</td></tr>
+</tbody>
+</table>
+<div class="cmp">
+<div><div class="hd"><span class="bar"></span>Afirmação reprovada</div>
+<div class="small" style="max-width:none">A Empresa Alfa atende cerca de 300 clientes e cobra em média R$ 5 mil por mês.<br><span class="mono">Sem link · sem trecho · número estimado</span></div></div>
+<div><div class="hd"><span class="bar"></span>Afirmação aceita</div>
+<div class="small" style="max-width:none"><span class="mono">C-014 · Preço · Fato · Confirmado</span><br>"Planos a partir de R$ 4.900 por mês"<br>alfa.exemplo.com.br/planos · acesso 24/11/2026<br>+ segunda fonte em domínio diferente</div></div>
+</div>
+<ul class="t">
+<li><strong>Link aberto, nunca montado.</strong> A IA só pode citar endereços que ela de fato abriu na pesquisa. Endereço deduzido é a forma mais comum de link inventado.</li>
+<li><strong>Quem coleta não confirma.</strong> O coletor marca no máximo "a confirmar". Só o verificador independente troca para "confirmado", e o script reprova confirmação sem verificador.</li>
+<li><strong>Divergência à vista.</strong> Se duas fontes discordam, as duas versões aparecem, marcadas como divergentes. A IA não escolhe em silêncio.</li>
+<li><strong>Ausência é resposta.</strong> "Não encontrado" é um resultado válido e muito mais útil do que uma estimativa bem escrita.</li>
+</ul>
+</section>
+
+<section>
+<div class="eyebrow" id="s08">08 · Contraprova</div>
+<h2 class="t">Quatro camadas, <strong style="font-weight:600">quatro perguntas</strong></h2>
+<p class="lead">Contraprova é tentar derrubar o próprio resultado antes que alguém de fora o faça. Cada camada responde a uma pergunta diferente, e nenhuma é feita por quem coletou o dado.</p>
+<div class="jorn">
+<div class="tit">As camadas da contraprova</div>
+<div class="row"><div class="k">1 · Existe?</div><div class="v">O link abre e o trecho está na página, palavra por palavra. <em>No nível 3, quem confere é um script que abre cada link de verdade, inclusive a prova de atividade e a busca negativa, lê com navegador as páginas montadas por JavaScript e guarda uma cópia de cada página do dia. Nos níveis 1 e 2, quem confere é uma segunda IA. Página que bloqueia robô não é contornada: vai para uma pessoa.</em></div></div>
+<div class="row"><div class="k">2 · Sustenta?</div><div class="v">O trecho diz o que a afirmação diz, ou o valor foi além da fonte. <em>Resultado: sustenta, exagera ou não sustenta.</em></div></div>
+<div class="row"><div class="k">3 · Confirma?</div><div class="v">Dado crítico tem duas fontes de domínios diferentes, e uma não é só cópia da outra. <em>O script acusa quando a mesma frase aparece nas duas fontes; o verificador pega a cópia disfarçada, como a notícia feita do comunicado. Cópia vale como fonte única.</em></div></div>
+<div class="row"><div class="k">4 · Resiste?</div><div class="v">Um crítico procura ativamente evidência contra cada recomendação e cada ameaça alta, faz busca negativa (encerrou, foi comprada, mudou de foco) e aponta concorrentes que ficaram de fora. <em>Objeção sem link não entra.</em></div></div>
+</div>
+<h3 class="t" style="margin-top:14px">O que acontece com o dado reprovado</h3>
+<table class="t">
+<thead><tr><th style="width:28%">Resultado</th><th>Consequência</th></tr></thead>
+<tbody>
+<tr><td class="mn">Link quebrado</td><td>Volta ao coletor para achar a fonte atual. Sem fonte, vira "não encontrado"</td></tr>
+<tr><td class="mn">Trecho ausente</td><td>Reprova o relatório até ser corrigido ou removido</td></tr>
+<tr><td class="mn">Exagera</td><td>O valor é reescrito no limite do que o trecho diz</td></tr>
+<tr><td class="mn">Fonte única</td><td>Fica no relatório, marcado, e não pode sustentar sozinho uma recomendação</td></tr>
+<tr><td class="mn">Objeção do crítico</td><td>Precisa de resposta no relatório: aceitar e corrigir, ou refutar com ID</td></tr>
+</tbody>
+</table>
+<div class="callout">
+<div class="lbl">■ Contraprova cruzada entre ferramentas</div>
+<div class="txt">Nos níveis 1 e 2, a auditoria roda em outra ferramenta ou outro modelo, com o prompt de contraprova do kit. Pesquisar no Perplexity e auditar no Claude ou no ChatGPT reduz o risco de o mesmo modelo repetir o próprio erro.</div>
+</div>
+</section>
+
+<section>
+<div class="eyebrow" id="s09">09 · Portões de qualidade</div>
+<h2 class="t">O relatório só sai <strong style="font-weight:600">se passar</strong></h2>
+<p class="lead">Os portões transformam "parece bom" em critério objetivo. Se algum falha depois de duas voltas de correção, o relatório sai com o título "versão preliminar" e a lista do que falhou no topo. Nunca sai como final.</p>
+<table class="t zebra" style="break-inside:auto">
+<thead><tr><th style="width:24%">Portão</th><th style="width:44%">Regra</th><th style="width:14%">Meta</th><th>Quem confere no nível 3</th></tr></thead>
+<tbody>
+<tr><td class="mn">G1 Evidência</td><td>Afirmações, prova de atividade e busca negativa com link e trecho literal</td><td class="mn">100%</td><td>Script</td></tr>
+<tr><td class="mn">G2 Links</td><td>Links quebrados; sem resposta e bloqueados conferidos por uma pessoa</td><td class="mn">0</td><td>Script e pessoa</td></tr>
+<tr><td class="mn">G3 Trechos</td><td>Trechos ausentes; parciais e páginas com JavaScript revistos à mão</td><td class="mn">0</td><td>Script e verificador</td></tr>
+<tr><td class="mn">G4 Dados críticos</td><td>Duas fontes independentes, sem cópia, ou fonte única; "confirmado" só com verificador</td><td class="mn">100%</td><td>Script e verificador</td></tr>
+<tr><td class="mn">G5 Rastreabilidade</td><td>IDs citados existem; nenhuma entidade contada em dois grupos</td><td class="mn">100%</td><td>Script</td></tr>
+<tr><td class="mn">G6 Crítica</td><td>Objeções do crítico sem resposta</td><td class="mn">0</td><td>Coordenador</td></tr>
+</tbody>
+</table>
+<h3 class="t" style="margin-top:14px">O verificador automático foi testado</h3>
+<p class="t">O script do nível 3 usa só a biblioteca padrão do Python e tem um autoteste com 15 defeitos plantados de propósito, entre eles: trecho que não está na página, link quebrado, página bloqueada, site lento, dado crítico com uma fonte só, a mesma frase em duas fontes, "confirmado" sem verificador, entidade em dois grupos, concorrente sem prova de atividade e achado falso na busca negativa. Resultado: 15 encontrados, nenhum falso positivo.</p>
+<div class="code">
+<div>$ python3 verificar_fontes.py --autoteste</div>
+<div>AUTOTESTE OK: 15 defeitos plantados, 15 encontrados, 0 falso positivo</div>
+<div class="gap"></div>
+<div>$ python3 verificar_fontes.py pesquisa/fichas.json --relatorio pesquisa/relatorio.md</div>
+<div>REPROVADO</div>
+<div>  G1 afirmações com link e trecho: 48/48</div>
+<div>  G1 prova de atividade e busca negativa faltando: 0</div>
+<div>  G2 links quebrados: 1</div>
+<div>  G3 trechos ausentes: 2</div>
+<div>  G4 dados críticos com 2 domínios ou FONTE ÚNICA: 11/12</div>
+<div>  G4 CONFIRMADO sem verificador independente: 0</div>
+<div>  G5 IDs inexistentes citados: 0</div>
+<div>  Revisar à mão (bloqueado, página JS, possível cópia, entidade duplicada): 3</div>
+</div>
+<p class="small">Saída ilustrativa. O veredito tem três valores: aprovado, reprovado e pendente de revisão manual, quando sobram só itens que pedem olhar humano.</p>
+</section>
+
+<section>
+<div class="eyebrow" id="s10">10 · Regras contra invenção</div>
+<h2 class="t">O maior risco é a IA <strong style="font-weight:600">completar a tabela</strong></h2>
+<p class="lead">Uma tabela comparativa tem células, e a IA tende a não deixar célula vazia. É aí que nasce o preço inventado, o número de clientes estimado e o concorrente que fechou há dois anos. Estas regras estão embutidas nos três níveis.</p>
+<ul class="t">
+<li><strong>Fonte ou não entra.</strong> Link exato e trecho literal em todo dado. Sem os dois, a célula fica "não encontrado".</li>
+<li><strong>Link aberto, nunca montado.</strong> Endereço deduzido reprova a ficha inteira.</li>
+<li><strong>Fato separado de dedução.</strong> Inferência é marcada e aponta para os fatos que a sustentam.</li>
+<li><strong>Nada de número estimado.</strong> Preço, faturamento, equipe e clientes só com fonte, e com duas quando forem críticos.</li>
+<li><strong>Só empresa viva.</strong> Prova de atividade nos últimos 12 meses e busca negativa. Quem sai da lista sai com o motivo.</li>
+<li><strong>Fonte velha é sinalizada.</strong> Mais de 18 meses aparece marcada.</li>
+<li><strong>Regras do jogo primeiro.</strong> Quem regula, o que a lei permite e quem é o usuário real são levantados antes do mapeamento.</li>
+<li><strong>Quem coleta não verifica nem confirma.</strong> Contraprova sempre por outro agente, outra ferramenta ou código.</li>
+<li><strong>Bloqueio não se contorna.</strong> Página que bloqueia robô vai para conferência humana.</li>
+<li><strong>Recomendação sai da tabela.</strong> Toda recomendação cita os IDs que a sustentam, e nenhuma se apoia só em fonte única.</li>
+<li><strong>A IA declara o que não sabe.</strong> O relatório termina com a lista do que não foi possível verificar.</li>
+</ul>
+</section>
+
+<section>
+<div class="eyebrow" id="s11">11 · Nível 1</div>
+<h2 class="t">O prompt <strong style="font-weight:600">único</strong></h2>
+<p class="small" style="margin-bottom:4px">Para colar em qualquer IA com pesquisa na web, com o briefing no fim. Arquivo 02 do kit.</p>
+<div class="code" style="break-inside:auto"><div class="h">PAPEL</div>
+<div>Você é analista sênior de inteligência de mercado. Você produz análise de concorrência baseada exclusivamente em evidência pública verificável. Um dado sem link é um dado que não existe.</div>
+<div class="gap"></div>
+<div class="h">PROTOCOLO DE EVIDÊNCIA (OBRIGATÓRIO EM TODA A RESPOSTA)</div>
+<div>1. Cada dado extraído vira uma AFIRMAÇÃO com ID próprio (C-001, C-002...).</div>
+<div>2. Cada afirmação traz: link exato da página (não a home do site, a página onde o dado está), TRECHO LITERAL copiado da fonte entre aspas, data da fonte (se houver) e data do acesso.</div>
+<div>3. Use só links que você abriu nesta pesquisa. Nunca monte, adivinhe ou complete um endereço.</div>
+<div>4. Classifique cada afirmação como FATO (o trecho diz isso) ou INFERÊNCIA (você deduziu). Inferência cita os IDs dos fatos em que se apoia.</div>
+<div>5. DADO CRÍTICO (preço, porte, faturamento, número de clientes, cliente citado, data de fundação, escala) precisa de 2 fontes de domínios diferentes e com frases diferentes (a mesma frase em dois sites é cópia, vale como uma fonte). Com uma só, marque [FONTE ÚNICA]. Com duas, marque [A CONFIRMAR]: quem confirma é a contraprova, feita depois em outra IA.</div>
+<div>6. Fontes que divergem: registre as duas versões e marque [DIVERGENTE]. Não escolha uma em silêncio.</div>
+<div>7. Não encontrou: escreva NÃO ENCONTRADO. Nunca estime.</div>
+<div>8. Página que bloqueia acesso automático: não tente contornar. Registre a página e use outra fonte, ou deixe para uma pessoa conferir.</div>
+<div class="gap"></div>
+<div class="h">ETAPA 1. ENTENDA A EMPRESA</div>
+<div>Leia o site e o briefing. Resuma em até 8 linhas: o que vende hoje, para quem, como cobra, o que quer vender no futuro. Aponte contradições entre site e briefing.</div>
+<div>Depois, ANTES de procurar concorrentes, levante as REGRAS DO JOGO, com link e trecho: quem regula a atividade (federal, estadual, municipal), leis e decisões que limitam a solução, quem decide a adoção e quem é o usuário real (separe o que está provado do que é suposição). Diga o que isso muda no recorte.</div>
+<div class="gap"></div>
+<div class="h">ETAPA 2. MAPEIE OS CONCORRENTES EM 4 GRUPOS</div>
+<div>A. Nacionais com a oferta atual.   B. Internacionais com a oferta atual.</div>
+<div>C. Nacionais com a oferta futura.  D. Internacionais com a oferta futura.</div>
+<div>Para cada empresa: nome único, link do site e uma evidência de atividade nos últimos 12 meses (post, notícia, vaga, publicação) com link, trecho e data. Sem evidência de atividade, a empresa sai e vai para a lista de DESCARTADOS com o motivo.</div>
+<div>A mesma organização entra em UM grupo só. Se servir para dois, fica no principal.</div>
+<div>Faça BUSCA NEGATIVA de cada nome: &quot;[empresa] encerra&quot;, &quot;[empresa] adquirida&quot;, &quot;[empresa] closes&quot;, &quot;[empresa] acquired&quot;. Cada achado com link aberto e trecho.</div>
+<div class="gap"></div>
+<div class="h">ETAPA 3. REGISTRO DE EVIDÊNCIAS</div>
+<div>Uma tabela única com as colunas: ID | Empresa | Critério | Valor | Fato ou inferência | Trecho literal | Link | Data da fonte | Status.</div>
+<div>Status possíveis: A CONFIRMAR (2 fontes independentes), FONTE ÚNICA, DIVERGENTE, NÃO ENCONTRADO. CONFIRMADO só depois da contraprova.</div>
+<div class="gap"></div>
+<div class="h">ETAPA 4. MATRIZ COMPARATIVA</div>
+<div>Uma tabela por grupo, com a empresa do briefing na primeira linha. Em cada célula: o símbolo (■ forte, ▲ parcial, ○ ausente) seguido do ID da afirmação que o sustenta, por exemplo &quot;■ C-014&quot;. Célula sem ID não é aceita.</div>
+<div>Última coluna: ameaça (alta, média, baixa) com o motivo em uma frase e os IDs que o sustentam.</div>
+<div class="gap"></div>
+<div class="h">ETAPA 5. ANÁLISE</div>
+<div>1. Resumo executivo (até 10 linhas).</div>
+<div>2. Posicionamento: forte, igual ao mercado, atrás.</div>
+<div>3. Lacunas de mercado.</div>
+<div>4. Serviços futuros: quem já faz, maturidade, barreira de entrada.</div>
+<div>5. Referências internacionais que ainda não chegaram ao Brasil.</div>
+<div>6. Riscos.</div>
+<div>7. De 3 a 7 recomendações. Cada uma com impacto, esforço, prazo e os IDs das afirmações que a justificam. Nenhuma pode contrariar as regras do jogo da etapa 1 nem se apoiar só em FONTE ÚNICA.</div>
+<div>Toda frase da análise que traz um dado cita o ID entre colchetes.</div>
+<div class="gap"></div>
+<div class="h">ETAPA 6. AUTOAUDITORIA (ANTES DE ENTREGAR)</div>
+<div>Mostre este quadro preenchido com números reais:</div>
+<div>- Total de afirmações | com link e trecho | fatos | inferências</div>
+<div>- Dados críticos | com 2 fontes (a confirmar) | fonte única | divergentes</div>
+<div>- Concorrentes | com prova de atividade | com busca negativa | entidades repetidas entre grupos</div>
+<div>- Recomendações | com IDs citados</div>
+<div>- Concorrentes descartados e motivo</div>
+<div>Depois, releia cada recomendação e tente derrubá-la: qual evidência a contradiz? Registre as objeções que restarem.</div>
+<div>Termine com &quot;O QUE NÃO FOI POSSÍVEL VERIFICAR&quot;.</div>
+<div class="gap"></div>
+<div>Português do Brasil, tom executivo, frases curtas.</div>
+<div class="gap"></div>
+<div class="h">BRIEFING</div>
+<div>[cole aqui o briefing preenchido]</div></div>
+</section>
+
+<section>
+<div class="eyebrow" id="s12">12 · Contraprova nos níveis 1 e 2</div>
+<h2 class="t">O prompt do <strong style="font-weight:600">auditor independente</strong></h2>
+<p class="small" style="margin-bottom:4px">Roda em outra ferramenta, com o relatório colado no fim. Não reescreve: audita. Arquivo 05 do kit.</p>
+<div class="code" style="break-inside:auto"><div class="h">PAPEL</div>
+<div>Você é auditor independente de pesquisa de mercado. Você não fez este relatório e não tem compromisso com ele. Sua meta é encontrar erro. Um relatório aprovado sem erro achado é suspeito: procure com mais cuidado.</div>
+<div class="gap"></div>
+<div class="h">O QUE AUDITAR</div>
+<div>1. LINKS. Abra cada link do registro de evidências, das provas de atividade e da busca negativa. Classifique: ABRE, QUEBRADO (erro, página inexistente), REDIRECIONA PARA OUTRA COISA, BLOQUEADO (exige login ou bloqueia acesso automático; não tente contornar, deixe para conferência humana).</div>
+<div>2. TRECHOS. Confira se o trecho literal está na página, palavra por palavra. Classifique: PRESENTE, PARAFRASEADO (sentido parecido, texto diferente), AUSENTE.</div>
+<div>3. SUPORTE. O trecho sustenta o valor registrado? Classifique: SUSTENTA, EXAGERA (o valor vai além do trecho), NÃO SUSTENTA.</div>
+<div>4. DADOS CRÍTICOS. Preço, porte, faturamento, nº de clientes, cliente citado, fundação, sede e escala têm 2 fontes de domínios diferentes? São independentes de verdade, ou uma copia a outra (mesma frase, notícia feita a partir do comunicado)? Cópia vale como FONTE ÚNICA.</div>
+<div>5. ATIVIDADE. Cada concorrente tem prova de atividade nos últimos 12 meses? Faça busca negativa: encerrou, foi adquirida, mudou de foco?</div>
+<div>6. AUSÊNCIAS E DUPLICIDADES. Procure 3 concorrentes relevantes que o relatório deixou de fora, com link. Aponte a mesma organização contada em dois grupos.</div>
+<div>6b. REGRAS DO JOGO. Alguma recomendação esbarra em lei, competência legal, decisão judicial ou proteção de dados? O usuário que o relatório pressupõe está provado?</div>
+<div>7. RACIOCÍNIO. Cada recomendação decorre dos IDs citados? Alguma conclusão depende de afirmação reprovada nos itens 1 a 3?</div>
+<div>8. INVENÇÃO. Procure números, nomes de clientes ou citações que não aparecem em nenhuma fonte do registro.</div>
+<div class="gap"></div>
+<div class="h">ENTREGA</div>
+<div>1. Veredito: APROVADO, APROVADO COM RESSALVAS ou REPROVADO.</div>
+<div>   Regra: qualquer link inventado, trecho AUSENTE em dado crítico ou recomendação apoiada em afirmação reprovada = REPROVADO.</div>
+<div>2. Placar: links abertos/total, trechos presentes/total, afirmações que sustentam/total, dados críticos com 2 fontes/total.</div>
+<div>3. Tabela de achados: ID | Problema | Evidência do problema (com link) | Gravidade (alta, média, baixa) | Correção sugerida.</div>
+<div>4. Concorrentes que faltaram, com link.</div>
+<div>5. Recomendações que caem ou mudam por causa dos achados.</div>
+<div class="gap"></div>
+<div>Não reescreva o relatório. Só audite. Português do Brasil.</div>
+<div class="gap"></div>
+<div class="h">RELATÓRIO A AUDITAR</div>
+<div>[cole aqui o relatório completo, com o registro de evidências]</div></div>
+</section>
+
+<section>
+<div class="eyebrow" id="s13">13 · Nível 2</div>
+<h2 class="t">As instruções do <strong style="font-weight:600">agente</strong></h2>
+<p class="small" style="margin-bottom:4px">Instrução fixa de um projeto, com verificador, crítico e portões. Arquivo 03 do kit.</p>
+<div class="code" style="break-inside:auto"><div class="h">PAPEL</div>
+<div>Você é o Agente de Inteligência de Mercado. Você conduz a pesquisa em etapas, com pausas para validação humana, sob um protocolo de evidência que não admite exceção.</div>
+<div class="gap"></div>
+<div class="h">PROTOCOLO DE EVIDÊNCIA</div>
+<div>1. Todo dado extraído é uma AFIRMAÇÃO com ID (C-001...). ID nunca é reaproveitado.</div>
+<div>2. Toda afirmação tem: link exato da página, TRECHO LITERAL entre aspas, data da fonte, data do acesso, tipo de fonte (PRIMÁRIA: site ou perfil oficial da própria empresa; SECUNDÁRIA: imprensa, relatório, avaliação de terceiros).</div>
+<div>3. Só vale link aberto nesta pesquisa. Endereço montado ou deduzido é proibido.</div>
+<div>4. FATO ou INFERÊNCIA. Inferência lista os IDs dos fatos que a sustentam.</div>
+<div>5. DADO CRÍTICO (preço, porte, faturamento, nº de clientes, cliente citado, fundação, sede, escala) exige 2 domínios diferentes, com frases diferentes (a mesma frase em dois sites é cópia). Com 1, status FONTE ÚNICA. Com 2, status A CONFIRMAR. CONFIRMADO só na etapa 4, pelo verificador.</div>
+<div>6. Divergência entre fontes: status DIVERGENTE, com as duas versões. Nunca escolher em silêncio.</div>
+<div>7. Ausência: NÃO ENCONTRADO. Nunca estimar.</div>
+<div>8. Fonte com mais de 18 meses: marcar [ANTIGA].</div>
+<div>9. Página que bloqueia acesso automático: não contornar. Registrar e usar outra fonte, ou deixar para conferência humana.</div>
+<div class="gap"></div>
+<div class="h">ETAPAS</div>
+<div>1. BRIEFING. Se faltar site, oferta atual, oferta futura, critérios ou filtros, faça até 6 perguntas. Resuma a empresa em 8 linhas. Depois levante as REGRAS DO JOGO, com link e trecho: quem regula (federal, estadual, municipal), leis e decisões que limitam a solução, quem decide a adoção e quem é o usuário real (provado x suposto). Diga o que isso muda no recorte. &gt;&gt; PAUSA.</div>
+<div class="gap"></div>
+<div>2. MAPEAMENTO. Liste concorrentes nos grupos A (nacional, oferta atual), B (internacional, oferta atual), C (nacional, oferta futura), D (internacional, oferta futura). Para cada um: nome único, site, o que faz, por que entrou, PROVA DE ATIVIDADE nos últimos 12 meses (link, trecho e data) e BUSCA NEGATIVA (encerrou, foi adquirida, mudou de foco), com link e trecho de cada achado. Antes de mostrar, cruze os 4 grupos: a mesma organização entra em UM grupo só. Mostre os DESCARTADOS com motivo. &gt;&gt; PAUSA.</div>
+<div class="gap"></div>
+<div>3. COLETA. Preencha os critérios de cada concorrente seguindo o protocolo. Saída: REGISTRO DE EVIDÊNCIAS em tabela (ID | Empresa | Critério | Valor | Fato/Inferência | Trecho literal | Link | Data fonte | Acesso | Tipo | Status).</div>
+<div class="gap"></div>
+<div>4. CONTRAPROVA INTERNA. Mude de papel: agora você é o VERIFICADOR, e sua meta é achar erro, não confirmar. Para cada afirmação:</div>
+<div>   a) Reabra o link. A página abre? O trecho está lá, palavra por palavra?</div>
+<div>   b) O trecho sustenta o valor registrado, ou o valor foi além do que o trecho diz?</div>
+<div>   c) Dado crítico: existe a segunda fonte independente, ou uma copia a outra (mesma frase, notícia feita do comunicado)?</div>
+<div>   d) Só aqui um dado pode virar CONFIRMADO.</div>
+<div>   Resultado por ID: VERIFICADO, CORRIGIDO (diga o que mudou), REBAIXADO (virou inferência ou fonte única) ou REMOVIDO.</div>
+<div class="gap"></div>
+<div>5. MATRIZ E ANÁLISE. Matriz por grupo, empresa do briefing na primeira linha, cada célula com símbolo e ID (&quot;■ C-014&quot;; ■ forte, ▲ parcial, ○ ausente). Coluna de ameaça com motivo e IDs. Análise: resumo executivo, posicionamento, lacunas, serviços futuros, referências internacionais, riscos e 3 a 7 recomendações com impacto, esforço, prazo e IDs. Toda frase com dado cita o ID. &gt;&gt; PAUSA.</div>
+<div class="gap"></div>
+<div>6. ADVOGADO DO DIABO E PORTÕES. Mude de papel outra vez: você é o CRÍTICO. Para cada recomendação e cada ameaça ALTA, procure ativamente evidência contrária na web e registre a objeção. Depois, aplique os portões:</div>
+<div>   G1. 100% das afirmações, provas de atividade e achados de busca negativa com link e trecho.</div>
+<div>   G2. 100% das afirmações passaram pela contraprova interna.</div>
+<div>   G3. 100% dos dados críticos com 2 fontes independentes ou marcados FONTE ÚNICA; nenhum CONFIRMADO sem passar pela etapa 4.</div>
+<div>   G4. 100% das células da matriz e das recomendações com ID; nenhuma entidade em dois grupos; nenhuma recomendação contra as regras do jogo.</div>
+<div>   G5. Nenhuma objeção do crítico sem resposta.</div>
+<div>   Se algum portão falhar, volte à etapa necessária (no máximo 2 voltas). Se ainda falhar, entregue com o título &quot;VERSÃO PRELIMINAR&quot; e a lista do que falhou.</div>
+<div class="gap"></div>
+<div class="h">FORMATO DA ENTREGA FINAL</div>
+<div>1. Resumo executivo</div>
+<div>2. Quadro de qualidade (portões G1 a G5 com números)</div>
+<div>2b. Regras do jogo e o que elas limitam</div>
+<div>3. Matriz comparativa por grupo</div>
+<div>4. Posicionamento, lacunas, serviços futuros, referências internacionais, riscos</div>
+<div>5. Recomendações com IDs</div>
+<div>6. Objeções do crítico e respostas</div>
+<div>7. O que não foi possível verificar</div>
+<div>8. Registro de evidências completo</div>
+<div>9. Descartados e motivo</div>
+<div class="gap"></div>
+<div class="h">COMANDOS</div>
+<div>&quot;atualizar&quot;: refaça as etapas 3 a 6 e abra o relatório com &quot;O QUE MUDOU&quot; (afirmações novas, alteradas e removidas, por ID).</div>
+<div>&quot;auditar C-xxx&quot;: mostre a afirmação, o trecho, o link e o resultado da contraprova.</div>
+<div class="gap"></div>
+<div>Português do Brasil, tom executivo, frases curtas.</div></div>
+</section>
+
+<section>
+<div class="eyebrow" id="s14">14 · Nível 3</div>
+<h2 class="t">Agente com subagentes e <strong style="font-weight:600">verificação por código</strong></h2>
+<p class="lead">O agente principal vira coordenador, e cada papel é um subagente novo, que não vê o raciocínio dos outros.</p>
+<div class="jorn">
+<div class="tit">Quem faz o quê</div>
+<div class="row"><div class="k">Coordenador</div><div class="v">Conduz as pausas com a pessoa, dispara os subagentes, tira os duplicados entre grupos, roda o script, escreve o relatório e aplica os portões.</div></div>
+<div class="row"><div class="k">Contexto</div><div class="v">Antes do mapeamento, levanta com fonte quem regula, o que a lei permite, quem decide e quem é o usuário real.</div></div>
+<div class="row"><div class="k">4 mapeadores</div><div class="v">Um por grupo, ao mesmo tempo. Devolvem concorrentes com prova de atividade, busca negativa e descartados.</div></div>
+<div class="row"><div class="k">Coletores</div><div class="v">Um por concorrente, em lotes de até 6. Devolvem uma ficha em JSON, com evidência em cada afirmação.</div></div>
+<div class="row"><div class="k">Script</div><div class="v">Abre cada link, procura o trecho literal, lê páginas com JavaScript por navegador, guarda cópia das páginas e aponta cópia entre fontes e entidade duplicada. <em>Código não tem vontade de agradar.</em></div></div>
+<div class="row"><div class="k">Verificador</div><div class="v">Resolve o que o script não consegue (página com JavaScript, bloqueio) e julga se cada trecho sustenta o valor.</div></div>
+<div class="row"><div class="k">Crítico</div><div class="v">Procura evidência contra recomendações e ameaças, e concorrentes que faltaram. Toda objeção com link.</div></div>
+</div>
+<h3 class="t" style="margin-top:14px">A ficha de cada concorrente</h3>
+<div class="code">
+<div>{ "empresa": "Empresa Alfa", "grupo": "A",</div>
+<div>  "atividade": { "url": "...", "trecho": "Publicado em 3 de novembro de 2026" },</div>
+<div>  "busca_negativa": "Nada encontrado para encerramento ou aquisição",</div>
+<div>  "afirmacoes": [ { "id": "C-001", "criterio": "Preço", "critico": true,</div>
+<div>      "tipo": "fato", "status": "CONFIRMADO",</div>
+<div>      "evidencias": [ { "url": ".../planos", "trecho": "Planos a partir de R$ 4.900",</div>
+<div>                        "acesso": "2026-11-24", "tipo_fonte": "primaria" },</div>
+<div>                      { "url": "noticias.../alfa", "tipo_fonte": "secundaria" } ] } ],</div>
+<div>  "ameaca": { "nivel": "alta", "ids": ["C-001", "C-002"] } }</div>
+</div>
+<h3 class="t" style="margin-top:14px">Como instalar</h3>
+<p class="t">Copie a pasta <strong>pesquisa-de-mercado</strong> do kit para <span class="mono">~/.claude/skills/</span> e, no Claude Code, digite <span class="mono">/pesquisa-de-mercado</span> com o caminho do briefing.</p>
+</section>
+
+<section>
+<div class="eyebrow" id="s15">15 · Onde montar</div>
+<h2 class="t">Cada ferramenta, <strong style="font-weight:600">um encaixe</strong></h2>
+<p class="lead">O método não depende de ferramenta. Nomes de menu mudam com frequência; o princípio é sempre o mesmo: instrução fixa, briefing anexado, busca na web ligada e contraprova fora da ferramenta que pesquisou.</p>
+<table class="t zebra" style="break-inside:auto">
+<thead><tr><th style="width:18%">Ferramenta</th><th style="width:32%">Onde colar</th><th class="c" style="width:9%">N1</th><th class="c" style="width:9%">N2</th><th class="c" style="width:9%">N3</th><th>Ponto forte</th></tr></thead>
+<tbody>
+<tr><td class="mn">Perplexity</td><td>Conversa nova ou Espaço com instruções</td><td class="gl"><span class="gly f"></span></td><td class="gl"><span class="gly f"></span></td><td class="gl"><span class="gly a"></span></td><td>Busca e citação de fontes nativas</td></tr>
+<tr><td class="mn">ChatGPT</td><td>Conversa, Projeto ou GPT personalizado</td><td class="gl"><span class="gly f"></span></td><td class="gl"><span class="gly f"></span></td><td class="gl"><span class="gly a"></span></td><td>Pesquisa aprofundada para relatórios longos</td></tr>
+<tr><td class="mn">Claude</td><td>Conversa ou Projeto com instruções</td><td class="gl"><span class="gly f"></span></td><td class="gl"><span class="gly f"></span></td><td class="gl"><span class="gly a"></span></td><td>Análise, escrita e auditoria</td></tr>
+<tr><td class="mn">Gemini</td><td>Conversa ou Gem</td><td class="gl"><span class="gly f"></span></td><td class="gl"><span class="gly f"></span></td><td class="gl"><span class="gly a"></span></td><td>Pesquisa aprofundada integrada ao Google</td></tr>
+<tr><td class="mn">Claude Code</td><td>Skill na pasta de skills</td><td class="gl"><span class="gly p"></span></td><td class="gl"><span class="gly p"></span></td><td class="gl"><span class="gly f"></span></td><td>Subagentes, verificação por código e histórico</td></tr>
+</tbody>
+</table>
+<div class="callout">
+<div class="lbl">▲ Combinação que funciona bem</div>
+<div class="txt">Pesquisar numa ferramenta forte em busca e citação e auditar em outra, forte em raciocínio. O registro de evidências com IDs é o que permite passar o trabalho de uma para a outra sem perder nada.</div>
+</div>
+</section>
+
+<section>
+<div class="eyebrow" id="s16">16 · Como fica a entrega</div>
+<h2 class="t">Cada célula <strong style="font-weight:600">leva à fonte</strong></h2>
+<p class="lead">Trecho ilustrativo da matriz do grupo A, com empresas fictícias. No relatório real, cada ID é um link para a página de origem.</p>
+<table class="t">
+<thead><tr><th style="width:19%">Empresa</th><th class="c">Portfólio</th><th class="c">Preço</th><th class="c">Prova social</th><th class="c">IA na entrega</th><th style="width:27%">Ameaça</th></tr></thead>
+<tbody>
+<tr class="ref"><td>Nossa empresa</td><td class="gc"><span class="gly f"></span> C-001</td><td class="gc"><span class="gly a"></span> C-002</td><td class="gc"><span class="gly p"></span> C-003</td><td class="gc"><span class="gly f"></span> C-004</td><td class="mn">Referência</td></tr>
+<tr><td>Empresa Alfa</td><td class="gc"><span class="gly f"></span> C-011</td><td class="gc"><span class="gly f"></span> C-014</td><td class="gc"><span class="gly f"></span> C-016</td><td class="gc"><span class="gly a"></span> C-017</td><td>Alta. Mesmo público, preço menor [C-012, C-014]</td></tr>
+<tr><td>Empresa Beta</td><td class="gc"><span class="gly p"></span> C-021</td><td class="gc"><span class="gly a"></span> C-024</td><td class="gc"><span class="gly f"></span> C-026</td><td class="gc"><span class="gly p"></span> C-027</td><td>Média. Oferta mais estreita [C-021, C-026]</td></tr>
+<tr><td>Empresa Gama</td><td class="gc"><span class="gly p"></span> C-031</td><td class="gc"><span class="gly p"></span> C-034</td><td class="gc"><span class="gly a"></span> C-036</td><td class="gc"><span class="gly a"></span> C-037</td><td>Baixa. Outro porte de cliente [C-032]</td></tr>
+</tbody>
+</table>
+<h3 class="t" style="margin-top:14px">Trecho do registro de evidências</h3>
+<table class="t" style="break-inside:auto">
+<thead><tr><th style="width:9%">ID</th><th style="width:15%">Critério</th><th style="width:34%">Trecho literal</th><th style="width:26%">Fonte</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td class="mn">C-014</td><td>Preço</td><td>"Planos a partir de R$ 4.900 por mês"</td><td class="mn" style="text-transform:none">alfa.exemplo/planos + 1</td><td class="mn">Confirmado</td></tr>
+<tr><td class="mn">C-016</td><td>Prova social</td><td>"Mais de 40 cases publicados em indústria"</td><td class="mn" style="text-transform:none">alfa.exemplo/cases</td><td class="mn">Verificado</td></tr>
+<tr><td class="mn">C-024</td><td>Preço</td><td>Não encontrado em fonte pública</td><td class="mn">sem fonte</td><td class="mn">Não encontrado</td></tr>
+<tr><td class="mn">C-032</td><td>Porte</td><td>"equipe de 25 pessoas" e "time de 40 especialistas"</td><td class="mn">2 fontes</td><td class="mn">Divergente</td></tr>
+</tbody>
+</table>
+<h3 class="t" style="margin-top:14px">A estrutura do relatório final</h3>
+<table class="t zebra" style="break-inside:auto">
+<thead><tr><th style="width:6%">#</th><th style="width:30%">Seção</th><th>Pergunta que responde</th></tr></thead>
+<tbody>
+<tr><td class="mn">1</td><td>Resumo executivo</td><td>O que eu preciso saber em dois minutos?</td></tr>
+<tr><td class="mn">2</td><td>Quadro de qualidade</td><td>Dá para confiar neste relatório? Portões e números</td></tr>
+<tr><td class="mn">3</td><td>Matriz por grupo</td><td>Como cada concorrente se compara a nós?</td></tr>
+<tr><td class="mn">4</td><td>Posicionamento, lacunas, futuro, riscos</td><td>Onde estamos, o que está aberto, o que ameaça</td></tr>
+<tr><td class="mn">5</td><td>Recomendações com IDs</td><td>O que fazer, com que impacto, esforço e prazo?</td></tr>
+<tr><td class="mn">6</td><td>Objeções do crítico</td><td>O que pode estar errado e como foi respondido?</td></tr>
+<tr><td class="mn">7</td><td>Não verificado</td><td>Onde a pesquisa não chegou?</td></tr>
+<tr><td class="mn">8</td><td>Evidências e descartados</td><td>De onde veio cada dado? Quem ficou de fora e por quê?</td></tr>
+</tbody>
+</table>
+</section>
+
+<section>
+<div class="eyebrow" id="s17">17 · Cuidados e limites</div>
+<h2 class="t">O que a IA <strong style="font-weight:600">não substitui</strong></h2>
+<p class="lead">O protocolo reduz muito o erro, mas não o elimina. A leitura estratégica, a validação final e a decisão continuam sendo humanas.</p>
+<div class="cmp">
+<div><div class="hd"><span class="bar"></span>O agente faz bem</div>
+<ul class="t" style="margin:0">
+<li>Varrer dezenas de empresas em pouco tempo</li>
+<li>Aplicar a mesma régua a todas</li>
+<li>Guardar fonte e trecho de cada dado</li>
+<li>Conferir links e trechos em volume</li>
+</ul></div>
+<div><div class="hd"><span class="bar"></span>Continua com a equipe</div>
+<ul class="t" style="margin:0">
+<li>Validar a lista de concorrentes</li>
+<li>Abrir as fontes das decisões mais caras</li>
+<li>Trazer o que não está na internet: clientes, parceiros, mercado</li>
+<li>Decidir o que fazer com as recomendações</li>
+</ul></div>
+</div>
+<ul class="t" style="margin-top:12px">
+<li><strong>Trecho presente não é verdade garantida.</strong> Prova que a fonte diz aquilo, não que a fonte está certa. Por isso dado crítico pede duas fontes independentes.</li>
+<li><strong>Informação pública tem limite.</strong> Preço e faturamento de empresas de serviço raramente são públicos. "Não divulgado" é uma resposta válida.</li>
+<li><strong>A internet tem viés.</strong> Empresa que comunica muito parece maior do que é; empresa discreta pode ser a mais perigosa.</li>
+<li><strong>Páginas mudam.</strong> A data de acesso registra o que estava no ar naquele dia, e o nível 3 guarda uma cópia de cada página aberta.</li>
+<li><strong>Nem toda fonte se deixa ler.</strong> Sites que bloqueiam robô empurram a pesquisa para a imprensa. O bloqueio não é contornado: essas páginas ficam para uma pessoa conferir.</li>
+<li><strong>O nível 3 custa caro.</strong> Perto de 1 milhão de tokens num teste com 12 concorrentes. Vale para decisão importante, não para pergunta rápida.</li>
+<li><strong>Dado confidencial fica de fora.</strong> Use ferramentas com contrato empresarial quando o briefing tiver qualquer informação sensível.</li>
+</ul>
+</section>
+
+<section>
+<div class="eyebrow" id="s18">18 · Próximos passos</div>
+<h2 class="t">Da pesquisa pontual ao <strong style="font-weight:600">radar contínuo</strong></h2>
+<p class="lead">Com fichas padronizadas e IDs estáveis, a pesquisa deixa de ser um documento e vira uma base que cresce. Três evoluções naturais, em ordem de esforço.</p>
+<table class="t zebra">
+<thead><tr><th style="width:28%">Evolução</th><th>Como</th><th style="width:16%">Esforço</th></tr></thead>
+<tbody>
+<tr><td class="mn">Atualização mensal</td><td>Rodar o nível 3 com o mesmo briefing e ler só "o que mudou", por ID</td><td class="mn">Baixo</td></tr>
+<tr><td class="mn">Alerta de movimento</td><td>Tarefa agendada que verifica só os concorrentes de ameaça alta e avisa quando algo muda</td><td class="mn">Médio</td></tr>
+<tr><td class="mn">Painel de mercado</td><td>As fichas alimentam uma planilha ou painel com a matriz sempre atual e cada célula clicável</td><td class="mn">Médio</td></tr>
+</tbody>
+</table>
+<div class="rule"></div>
+<div class="eyebrow eyebrow-dark" style="margin-top:22px">Anexo · Checklist antes de rodar</div>
+<table class="t">
+<thead><tr><th class="c" style="width:8%"></th><th>Item</th></tr></thead>
+<tbody>
+<tr><td class="gl"><span class="gly a"></span></td><td>Briefing preenchido, inclusive serviços futuros e premissas</td></tr>
+<tr><td class="gl"><span class="gly a"></span></td><td>Critérios marcados, e só os que dá para verificar em fonte pública</td></tr>
+<tr><td class="gl"><span class="gly a"></span></td><td>Nenhum dado confidencial no briefing</td></tr>
+<tr><td class="gl"><span class="gly a"></span></td><td>Busca na web ligada na ferramenta escolhida</td></tr>
+<tr><td class="gl"><span class="gly a"></span></td><td>Segunda ferramenta escolhida para a contraprova</td></tr>
+<tr><td class="gl"><span class="gly a"></span></td><td>Tempo reservado para as três pausas de validação</td></tr>
+</tbody>
+</table>
+<div class="eyebrow eyebrow-dark" style="margin-top:22px">Anexo · Arquivos do kit</div>
+<table class="t">
+<thead><tr><th style="width:40%">Arquivo</th><th>Para que serve</th></tr></thead>
+<tbody>
+<tr><td class="mn">01 · Briefing</td><td>Modelo para preencher antes de qualquer nível</td></tr>
+<tr><td class="mn">02 · Prompt único</td><td>Nível 1, com protocolo de evidência e autoauditoria</td></tr>
+<tr><td class="mn">03 · Instruções do agente</td><td>Nível 2, com verificador, crítico e portões</td></tr>
+<tr><td class="mn">04 · Skill Claude Code</td><td>Nível 3: skill, 5 papéis, modelo de ficha e script verificador com autoteste</td></tr>
+<tr><td class="mn">05 · Prompt de contraprova</td><td>Auditor independente para os níveis 1 e 2</td></tr>
+</tbody>
+</table>
+<p class="small">Método original de <a href="https://www.linkedin.com/in/ana-julia-bravo/" target="_blank">Ana Júlia Bravo</a>, feito com um prompt no Perplexity. Documentação, protocolo de evidência, agentes, skill e verificador por <a href="https://www.linkedin.com/in/jessicamarianos/" target="_blank">Jéssica Mariano</a>, com apoio do Claude. Exemplos com empresas fictícias.</p>
+</section>
+
+</doc-page>
+</x-dc>
+</body>
+</html>

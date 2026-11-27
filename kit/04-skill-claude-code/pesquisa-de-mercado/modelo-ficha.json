@@ -1,0 +1,92 @@
+{
+  "entidade": "Empresa Alfa (BR)",
+  "empresa": "Empresa Alfa",
+  "site": "https://alfa.exemplo.com.br",
+  "pais": "BR",
+  "grupo": "A",
+  "atividade": {
+    "url": "https://alfa.exemplo.com.br/blog/post-recente",
+    "trecho": "Publicado em 3 de novembro de 2026",
+    "data": "2026-11-03"
+  },
+  "busca_negativa": {
+    "buscas": [
+      "Empresa Alfa encerra",
+      "Empresa Alfa adquirida",
+      "Empresa Alfa closes",
+      "Empresa Alfa acquired"
+    ],
+    "achados": [],
+    "conclusao": "Nada encontrado para encerramento, aquisição ou mudança de foco."
+  },
+  "afirmacoes": [
+    {
+      "id": "C-001",
+      "criterio": "Preço",
+      "valor": "Planos a partir de R$ 4.900 por mês",
+      "escala": "forte",
+      "tipo": "fato",
+      "critico": true,
+      "status": "A CONFIRMAR",
+      "evidencias": [
+        {
+          "url": "https://alfa.exemplo.com.br/planos",
+          "trecho": "Planos a partir de R$ 4.900 por mês",
+          "data_fonte": "",
+          "acesso": "2026-11-24",
+          "tipo_fonte": "primaria"
+        },
+        {
+          "url": "https://noticias.exemplo.com/alfa-lanca-planos",
+          "trecho": "com mensalidade inicial de R$ 4.900",
+          "data_fonte": "2026-08-12",
+          "acesso": "2026-11-24",
+          "tipo_fonte": "secundaria"
+        }
+      ]
+    },
+    {
+      "id": "C-002",
+      "criterio": "Público",
+      "valor": "Foco em indústria de médio porte",
+      "escala": "forte",
+      "tipo": "inferencia",
+      "apoia": [
+        "C-001"
+      ],
+      "status": "FONTE ÚNICA",
+      "evidencias": [
+        {
+          "url": "https://alfa.exemplo.com.br/cases",
+          "trecho": "cases de indústrias com 200 a 800 colaboradores",
+          "data_fonte": "",
+          "acesso": "2026-11-24",
+          "tipo_fonte": "primaria"
+        }
+      ]
+    },
+    {
+      "id": "C-003",
+      "criterio": "Faturamento",
+      "valor": "NÃO ENCONTRADO",
+      "escala": "ausente",
+      "tipo": "fato",
+      "critico": true,
+      "status": "NÃO ENCONTRADO",
+      "evidencias": []
+    }
+  ],
+  "ameaca": {
+    "nivel": "alta",
+    "motivo": "Mesmo público e preço público abaixo do nosso.",
+    "ids": [
+      "C-001",
+      "C-002"
+    ]
+  },
+  "_regras": {
+    "entidade": "nome único da organização ou jurisdição; o script usa para achar a mesma entidade em dois grupos",
+    "status": "o coletor usa A CONFIRMAR, FONTE ÚNICA, DIVERGENTE ou NÃO ENCONTRADO; só o verificador independente troca para CONFIRMADO e preenche 'verificacao'",
+    "busca_negativa.achados": "cada resultado citado precisa de url e trecho, como uma evidência"
+  }
+}
